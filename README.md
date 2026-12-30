@@ -33,14 +33,19 @@ anipose-hands-on/
 ├── scripts/
 ├── uv.lock                   exact version of every package
 └── videos/                   <- optional, for the last step
-    ├── 20211222_AM-RF011-00-005400-cam_02020172.avi
-    ├── 20211222_AM-RF011-00-005400-cam_02020176.avi
-    ├── 20211222_AM-RF011-00-005400-cam_45810316.avi
-    ├── 20211222_AM-RF011-00-005400-cam_49020380.avi
-    └── 20211222_AM-RF011-00-005400-cam_49020382.avi
+    ├── 005400_cam_02020172.avi
+    ├── 005400_cam_02020172.pickle
+    ├── 005400_cam_02020176.avi
+    ├── 005400_cam_02020176.pickle
+    ├── 005400_cam_45810316.avi
+    ├── 005400_cam_45810316.pickle
+    ├── 005400_cam_49020380.avi
+    ├── 005400_cam_49020380.pickle
+    ├── 005400_cam_49020382.avi
+    └── 005400_cam_49020382.pickle
 ```
 
-The `videos` folder is for the five videos of the rat. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos). Git ignores this folder too.
+The `videos` folder is for the five videos of the rat, each with a `.pickle` file holding the time of each frame. `005400` is the number of the first frame in the full recording. These files are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos). Git ignores this folder too.
 
 No videos? You can still do the session: see [Without the videos](#without-the-videos).
 
@@ -182,7 +187,13 @@ Both results start from the same 2D keypoints, so this shows that they agree, no
 
 ## 6. See the skeleton on the videos
 
-This step needs the five videos of the rat in the `videos` folder.
+This step needs the five videos of the rat, with their `.pickle` files, in the `videos` folder. First check that they are complete and that no camera lost a frame:
+
+```bash
+uv run scripts/check_sync.py videos
+```
+
+**Expected:** 1800 video frames for each camera, and `ALL ALIGNED` on the last line. Then draw the skeleton:
 
 ```bash
 uv run scripts/show_skeleton.py

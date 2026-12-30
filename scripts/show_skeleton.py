@@ -86,7 +86,7 @@ else:
     path_pose = ROOT / "pose-3d" / f"{RECORDING}.csv"
     path_calibration = ROOT / "calibration_out" / "calibration.toml"
 names = CAMERAS if args.camera == "all" else [args.camera]
-paths_video = {name: ROOT / "videos" / f"{RECORDING}-cam_{name}.avi" for name in names}
+paths_video = {name: ROOT / "videos" / f"005400_cam_{name}.avi" for name in names}
 
 missing = [p for p in [path_pose, path_calibration, *paths_video.values()] if not p.is_file()]
 if missing:
