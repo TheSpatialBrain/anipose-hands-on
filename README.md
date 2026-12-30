@@ -30,6 +30,9 @@ anipose-hands-on/
 │   ├── cam_49020380.pickle
 │   ├── cam_49020382.avi
 │   └── cam_49020382.pickle
+├── calibration_out/                    created by "anipose calibrate"
+│   ├── calibration.toml                your calibration: intrinsics and extrinsics of the cameras
+│   └── detections.pickle               corners of the board found in the videos
 ├── config.toml                         settings for Anipose
 ├── detection/                          created by show_detection.py
 │   └── cam_45810316_001258.webm        one video each time you change the camera or the first frame
@@ -69,9 +72,10 @@ anipose-hands-on/
 
 - **`calibration`** holds the five videos of the board, each with a `.pickle` file giving the time of each frame. They are not in this repository: retrieve them separately.
 - **`videos`** holds the five videos of the rat, also with their `.pickle` files. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
-- **`detection`** and **`skeleton`** don't exist at first. They appear when you run `show_detection.py` and `show_skeleton.py`, with one video for each view you ask for.
+- **`calibration_out`** doesn't exist at first. It appears when you run `uv run anipose calibrate` in [step 3](#3-calibrate-the-cameras).
+- **`detection`** and **`skeleton`** don't exist at first either. They appear when you run `show_detection.py` and `show_skeleton.py`, with one video for each view you ask for.
 
-In the same way, `calibration_out`, `pose-2d-filtered` and `pose-3d` appear during the session. Git ignores all these folders, so none of their content will be committed.
+In the same way, `pose-2d-filtered` and `pose-3d` appear during the session. Git ignores all these folders, so none of their content will be committed.
 
 In the names of the files, `20211222_AM` is the session, `RF011` the rat, `00` the recording, and `005400` the number of the first frame in the full recording.
 
