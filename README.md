@@ -1,1 +1,172 @@
 # anipose-hands-on
+
+A practical session on multi-camera 3D pose reconstruction with [Anipose](https://github.com/lambdaloop/anipose).
+
+You will re-run the steps used in [Fayat et al. 2025](https://doi.org/10.1371/journal.pbio.3003431), starting from the original videos of a calibration board filmed by five cameras, then compare your results with the original ones:
+
+1. **Intrinsics:** the focal length and lens distortion of each camera
+2. **Extrinsics:** the position and orientation of the cameras relative to each other
+3. **Triangulation:** the 3D position of 12 keypoints on a rat, over one minute of recording
+
+## Before you start: the calibration videos
+
+> [!IMPORTANT]
+> The five calibration videos (800–900 MB each, over 4 GB in total) are **not in this repository**.
+> Get them from the organisers, create a folder called `calibration` **inside** your copy of the `anipose-hands-on` repository, and put them there.
+> Git ignores this folder, so the videos will never be committed.
+
+The folder and the file names must be exactly these:
+
+```
+anipose-hands-on/
+├── calibration/              <- create this folder
+│   ├── cam_02020172.avi
+│   ├── cam_02020176.avi
+│   ├── cam_45810316.avi
+│   ├── cam_49020380.avi
+│   └── cam_49020382.avi
+├── config.toml               settings for Anipose
+├── pose-2d/                  2D keypoints found by DeepLabCut, one file per camera
+├── reference/                original results, to compare with yours
+├── requirements.txt
+└── scripts/
+```
+
+No videos? You can still do the session: see [Without the videos](#without-the-videos).
+
+## 1. Install
+
+You need Python 3.10 or later. The commands are for Linux.
+
+```bash
+git clone https://github.com/TheSpatialBrain/anipose-hands-on.git
+cd anipose-hands-on
+python3 -m venv anipose-env
+source anipose-env/bin/activate
+pip install -r requirements.txt
+```
+
+Run all the following commands from the `anipose-hands-on` folder, with the environment activated. Keep the versions in `requirements.txt`: newer versions of three of these packages break one of the steps (the file says which).
+
+## 2. Check the videos
+
+```bash
+python scripts/check_sync.py
+```
+
+Anipose matches the cameras by frame number. If one camera had lost a frame, all its later frames would be paired with the wrong ones. This script counts the frames of each video and compares the times at which they were recorded. It reads the videos in full, so it takes a while.
+
+**Expected:** 2253 video frames for each camera, and `ALL ALIGNED` on the last line.
+
+## 3. Calibrate the cameras
+
+```bash
+anipose calibrate
+```
+
+Anipose does three things:
+
+- It finds the **ChArUco board** in each video. This is a chessboard with a small marker in each white square, so every corner can be identified even when part of the board is hidden. Its dimensions are in the `[calibration]` section of `config.toml`.
+- It estimates the **intrinsics** of each camera from the many views of the board.
+- It estimates the **extrinsics** from the frames where several cameras see the board at once, then refines everything together to reduce the reprojection error (*bundle adjustment*).
+
+The result is `calibration_out/calibration.toml`. Open it: for each camera, `matrix` and `distortions` are the intrinsics, `rotation` and `translation` the extrinsics.
+
+Compare it with the original calibration:
+
+```bash
+python scripts/compare_calibration.py
+```
+
+**Expected:** something close to this.
+
+```
+camera      focal (px)  reference  position (mm)  angle (deg)
+02020172        1026.1     1025.4            0.9         0.20
+02020176        1012.7     1009.4            0.6         0.15
+45810316        1224.3     1227.4            2.1         0.17
+49020380        1198.4     1202.7            1.6         0.18
+49020382        1208.1     1205.6            0.6         0.16
+```
+
+The rotations and translations in the two files look different because each calibration has its own origin and axes. The script aligns them before comparing.
+
+To calibrate again, delete `calibration_out/calibration.toml` first, otherwise Anipose skips this step without saying so. Keep `calibration_out/detections.pickle`, which saves you from searching the videos for the board again.
+
+### Without the videos
+
+The board corners already found in the videos are in `reference/detections.pickle`. This command replaces steps 2 and 3, and does the same calculation from there:
+
+```bash
+python scripts/calibrate_from_detections.py
+```
+
+Then run `compare_calibration.py` as above. The script also creates an empty `calibration` folder, because Anipose skips the triangulation without it.
+
+## 4. Filter the 2D keypoints
+
+The files in `pose-2d/` hold the position of each keypoint in each camera image, with a confidence score. They come from the original DeepLabCut network, so you don't need a GPU.
+
+```bash
+anipose filter
+```
+
+This replaces sudden jumps, using a median filter, and writes the result in `pose-2d-filtered/`. You can ignore the `FutureWarning` and `PickleSecurityWarning` messages.
+
+## 5. Triangulate
+
+```bash
+anipose triangulate
+```
+
+- **Undistortion:** Anipose corrects the 2D points for the lens distortion. The videos themselves are never undistorted.
+- **RANSAC triangulation:** for each keypoint in each frame, it looks for the set of cameras that agree best.
+- **Optimisation:** it adjusts all the 3D points together so that they fit the images, move smoothly and keep the bone lengths constant. The settings are in the `[triangulation]` section of `config.toml`.
+
+This takes from 2 to 15 minutes depending on your computer. You can ignore the long `NumbaWarning` and `TypingError` messages.
+
+**Expected:** the file `pose-3d/20211222_AM-RF011-00-005400.csv`. Check that it exists, because Anipose can fail here and still end normally. For each keypoint it holds the position (`_x`, `_y`, `_z`, in metres), the reprojection error (`_error`, in pixels), and the number of cameras used (`_ncams`).
+
+Compare it with the original 3D poses:
+
+```bash
+python scripts/compare_pose.py
+```
+
+**Expected:** a median distance of about 0.2 mm, and 95% of the points within about 3 mm. Which keypoints differ most, and why?
+
+Both results start from the same 2D keypoints, so this shows that they agree, not that they are exact.
+
+## Going further
+
+Each time, change one setting in `config.toml`, rename the `pose-3d` folder to keep your earlier result, then run `anipose triangulate` and `compare_pose.py` again. Put the setting back before the next exercise.
+
+- `ransac = false`: what happens to the paws?
+- `scale_length = 0`: is the distance between the snout and the neck still constant over time?
+- `scale_smooth = 0`: which keypoints become more jittery?
+
+## Differences from the original pipeline
+
+- **Dropped frames:** the original pipeline first repaired the 2D keypoints of frames dropped by a camera. None were dropped in the minute used here, so this step is left out.
+- **3D median filter:** the paper applied one last filter to the 3D poses (`anipose filter-3d`). It is left out because the threshold in the original configuration file (0.05) removes every point with the current version of Anipose.
+- **Versions:** the board detection and the optimisation have changed since the original analysis, which explains the small differences you see.
+
+## Data
+
+All the data come from the session of 22 December 2021 (`20211222_AM`). The keypoints are from rat RF011, recording 00, frames 5400 to 7199.
+
+| File | Content |
+|---|---|
+| `pose-2d/*.h5` | 2D keypoints from DeepLabCut, 1800 frames at 30 Hz |
+| `reference/calibration_fayat.toml` | original calibration |
+| `reference/pose-3d_fayat.csv` | original 3D poses |
+| `reference/calibration_rerun.toml` | calibration re-run from the videos in December 2026 |
+| `reference/detections.pickle` | board corners found during that re-run |
+| `reference/timestamps.csv` | time of each frame of the calibration videos (15 Hz), in seconds |
+
+## Credits
+
+The configuration and the original analysis are by Romain Fayat (repositories `imupose`, `anipose_vs_imu` and `camera_calibration_intrinsic`).
+
+- Fayat et al. 2025, *PLOS Biology*, [10.1371/journal.pbio.3003431](https://doi.org/10.1371/journal.pbio.3003431)
+- Karashchuk et al. 2021, *Cell Reports*, [10.1016/j.celrep.2021.109730](https://doi.org/10.1016/j.celrep.2021.109730) (Anipose)

@@ -1,0 +1,13 @@
+# Calibration videos: 5 files of 800-900 MB each, never commit them
+/calibration/
+
+# Created by Anipose
+/calibration_out/
+/pose-2d-filtered/
+/pose-3d/
+/pose-3d-filtered/
+*.log
+
+# Python
+/anipose-env/
+__pycache__/

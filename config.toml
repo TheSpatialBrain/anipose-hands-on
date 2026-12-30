@@ -1,0 +1,51 @@
+# Settings of Fayat et al. 2025, from Romain Fayat's imupose repository
+# (config_anipose_skeleton.toml), adapted to the layout of this repository.
+project = "anipose-hands-on"
+nesting = 0                 # the repository folder is itself the recording session
+video_extension = "avi"
+
+[pipeline]
+calibration_videos = "calibration"         # the five videos, ignored by Git
+calibration_results = "calibration_out"
+
+[calibration]
+board_type = "charuco"
+board_size = [5, 7]                 # squares
+board_marker_bits = 4
+board_marker_dict_number = 50
+board_marker_length = 0.01875       # m
+board_square_side_length = 0.025    # m
+animal_calibration = false
+fisheye = true
+
+[filter]                    # median filter on the 2D keypoints
+enabled = true
+medfilt = 13                # frames
+offset_threshold = 25       # px
+score_threshold = 0.25
+spline = false
+
+# The 3D median filter (anipose filter-3d) is not used here, see the README.
+
+[triangulation]
+triangulate = true
+cam_regex = '-?cam_([0-9]{8})'      # finds the camera number in file names
+ransac = true
+optim = true
+constraints = [             # bones whose length should stay constant
+  ["snout", "earBaseR"], ["snout", "earBaseL"], ["earBaseR", "earBaseL"],
+  ["earBaseR", "neck"], ["earBaseL", "neck"], ["snout", "neck"],
+  ["neck", "middleSpine"], ["middleSpine", "tailBase"],
+  ["tailBase", "tailMiddle"], ["tailMiddle", "tailTip"],
+]
+constraints_weak = [
+  ["earBaseR", "forePawR"], ["earBaseL", "forePawL"],
+  ["neck", "forePawR"], ["neck", "forePawL"],
+  ["tailBase", "hindPawR"], ["tailBase", "hindPawL"],
+]
+scale_smooth = 2            # weight of temporal smoothness
+scale_length = 10           # weight of the constraints
+scale_length_weak = 0       # weight of the weak constraints (0: unused)
+reproj_error_threshold = 3  # px
+score_threshold = 0.6       # 2D keypoints below this score are ignored
+n_deriv_smooth = 2

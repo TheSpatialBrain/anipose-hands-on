@@ -1,0 +1,9 @@
+# These versions were tested together: change one and the session may break.
+anipose==1.1.24
+# 0.8.0 crashes during triangulation when a keypoint is hidden from all cameras
+aniposelib==0.7.2
+# aniposelib 0.7.2 cannot detect the ChArUco board with OpenCV 5
+opencv-contrib-python==4.13.0.92
+# Anipose 1.1.24 cannot write its filtered 2D poses with pandas 3
+pandas<3
+tables
