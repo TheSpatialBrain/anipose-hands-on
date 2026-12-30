@@ -1,0 +1,24 @@
+[project]
+name = "anipose-hands-on"
+version = "0.1.0"
+description = "Practical session on multi-camera 3D pose reconstruction with Anipose"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+# These versions were tested together: change one and the session may break.
+dependencies = [
+    "anipose==1.1.24",
+    # 0.8.0 crashes during triangulation when a keypoint is hidden from all cameras
+    "aniposelib==0.7.2",
+    # aniposelib 0.7.2 cannot detect the ChArUco board with OpenCV 5
+    "opencv-contrib-python==4.13.0.92",
+    # Anipose 1.1.24 cannot write its filtered 2D poses with pandas 3
+    "pandas<3",
+    # reference/detections.pickle was saved with numpy 2
+    "numpy>=2",
+    "tables",
+    "toml",
+]
+
+[tool.uv]
+package = false     # a set of scripts, not a library to install

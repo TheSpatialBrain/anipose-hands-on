@@ -1,6 +1,6 @@
 """Compare a calibration with the original one of Fayat et al. 2025.
 
-Usage: python scripts/compare_calibration.py [calibration.toml] [reference.toml]
+Usage: uv run scripts/compare_calibration.py [calibration.toml] [reference.toml]
 """
 import sys
 from pathlib import Path

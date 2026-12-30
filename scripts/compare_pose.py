@@ -1,6 +1,6 @@
 """Compare 3D poses with the original ones of Fayat et al. 2025, once aligned.
 
-Usage: python scripts/compare_pose.py [pose.csv] [reference.csv]
+Usage: uv run scripts/compare_pose.py [pose.csv] [reference.csv]
 """
 import sys
 from pathlib import Path

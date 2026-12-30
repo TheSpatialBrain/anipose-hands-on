@@ -27,31 +27,40 @@ anipose-hands-on/
 │   └── cam_49020382.avi
 ├── config.toml               settings for Anipose
 ├── pose-2d/                  2D keypoints found by DeepLabCut, one file per camera
+├── pyproject.toml            Python packages needed
 ├── reference/                original results, to compare with yours
-├── requirements.txt
-└── scripts/
+├── scripts/
+└── uv.lock                   exact version of every package
 ```
 
 No videos? You can still do the session: see [Without the videos](#without-the-videos).
 
 ## 1. Install
 
-You need Python 3.10 or later. The commands are for Linux.
+The commands are for Linux. The session uses [uv](https://docs.astral.sh/uv/) to manage Python and its packages. If you don't have it, [install it](https://docs.astral.sh/uv/getting-started/installation/) first:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then get the repository and install the packages:
 
 ```bash
 git clone https://github.com/TheSpatialBrain/anipose-hands-on.git
 cd anipose-hands-on
-python3 -m venv anipose-env
-source anipose-env/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
-Run all the following commands from the `anipose-hands-on` folder, with the environment activated. Keep the versions in `requirements.txt`: newer versions of three of these packages break one of the steps (the file says which).
+`uv sync` creates an environment in the `.venv` folder, with the exact versions listed in `uv.lock`. It also downloads Python 3.13 if you don't have it.
+
+Run all the following commands from the `anipose-hands-on` folder. `uv run` makes them use this environment, so there is nothing to activate.
+
+Don't upgrade the packages: newer versions of three of them break one of the steps (`pyproject.toml` says which).
 
 ## 2. Check the videos
 
 ```bash
-python scripts/check_sync.py
+uv run scripts/check_sync.py
 ```
 
 Anipose matches the cameras by frame number. If one camera had lost a frame, all its later frames would be paired with the wrong ones. This script counts the frames of each video and compares the times at which they were recorded. It reads the videos in full, so it takes a while.
@@ -61,7 +70,7 @@ Anipose matches the cameras by frame number. If one camera had lost a frame, all
 ## 3. Calibrate the cameras
 
 ```bash
-anipose calibrate
+uv run anipose calibrate
 ```
 
 Anipose does three things:
@@ -75,7 +84,7 @@ The result is `calibration_out/calibration.toml`. Open it: for each camera, `mat
 Compare it with the original calibration:
 
 ```bash
-python scripts/compare_calibration.py
+uv run scripts/compare_calibration.py
 ```
 
 **Expected:** something close to this.
@@ -98,7 +107,7 @@ To calibrate again, delete `calibration_out/calibration.toml` first, otherwise A
 The board corners already found in the videos are in `reference/detections.pickle`. This command replaces steps 2 and 3, and does the same calculation from there:
 
 ```bash
-python scripts/calibrate_from_detections.py
+uv run scripts/calibrate_from_detections.py
 ```
 
 Then run `compare_calibration.py` as above. The script also creates an empty `calibration` folder, because Anipose skips the triangulation without it.
@@ -108,7 +117,7 @@ Then run `compare_calibration.py` as above. The script also creates an empty `ca
 The files in `pose-2d/` hold the position of each keypoint in each camera image, with a confidence score. They come from the original DeepLabCut network, so you don't need a GPU.
 
 ```bash
-anipose filter
+uv run anipose filter
 ```
 
 This replaces sudden jumps, using a median filter, and writes the result in `pose-2d-filtered/`. You can ignore the `FutureWarning` and `PickleSecurityWarning` messages.
@@ -116,7 +125,7 @@ This replaces sudden jumps, using a median filter, and writes the result in `pos
 ## 5. Triangulate
 
 ```bash
-anipose triangulate
+uv run anipose triangulate
 ```
 
 - **Undistortion:** Anipose corrects the 2D points for the lens distortion. The videos themselves are never undistorted.
@@ -130,7 +139,7 @@ This takes from 2 to 15 minutes depending on your computer. You can ignore the l
 Compare it with the original 3D poses:
 
 ```bash
-python scripts/compare_pose.py
+uv run scripts/compare_pose.py
 ```
 
 **Expected:** a median distance of about 0.2 mm, and 95% of the points within about 3 mm. Which keypoints differ most, and why?
@@ -139,7 +148,7 @@ Both results start from the same 2D keypoints, so this shows that they agree, no
 
 ## Going further
 
-Each time, change one setting in `config.toml`, rename the `pose-3d` folder to keep your earlier result, then run `anipose triangulate` and `compare_pose.py` again. Put the setting back before the next exercise.
+Each time, change one setting in `config.toml`, rename the `pose-3d` folder to keep your earlier result, then run `uv run anipose triangulate` and `compare_pose.py` again. Put the setting back before the next exercise.
 
 - `ransac = false`: what happens to the paws?
 - `scale_length = 0`: is the distance between the snout and the neck still constant over time?
