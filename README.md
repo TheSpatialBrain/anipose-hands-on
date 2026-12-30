@@ -26,6 +26,7 @@ anipose-hands-on/
 │   ├── cam_49020380.avi
 │   └── cam_49020382.avi
 ├── config.toml               settings for Anipose
+├── docs/                     calibration explained step by step
 ├── pose-2d/                  2D keypoints found by DeepLabCut, one file per camera
 ├── pyproject.toml            Python packages needed
 ├── reference/                original results, to compare with yours
@@ -68,6 +69,8 @@ Anipose matches the cameras by frame number. If one camera had lost a frame, all
 **Expected:** 2253 video frames for each camera, and `ALL ALIGNED` on the last line.
 
 ## 3. Calibrate the cameras
+
+New to calibration? Read [Calibrating cameras with a ChArUco board](docs/charuco-calibration.md) first. It explains the principle, the board, and why hiding part of it is not a problem.
 
 ### See how the board is detected
 
