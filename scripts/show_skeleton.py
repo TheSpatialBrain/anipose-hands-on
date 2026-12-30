@@ -69,7 +69,8 @@ def draw_legend(size, with_points):
 
 
 parser = argparse.ArgumentParser(description="Draw the 3D skeleton on the original videos.")
-parser.add_argument("--camera", choices=["all"] + CAMERAS, default="all")
+parser.add_argument("--camera", choices=["all"] + CAMERAS, default="all",
+                    help="camera to show (default: %(default)s)")
 parser.add_argument("--start", type=int, default=1350, help="first frame (default: %(default)s)")
 parser.add_argument("--frames", type=int, default=300, help="number of frames (default: %(default)s)")
 parser.add_argument("--zoom", action="store_true", help="follow the rat from close up")
