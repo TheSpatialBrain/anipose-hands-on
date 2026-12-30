@@ -5,8 +5,11 @@
 /videos/
 
 # Created by the scripts
+/board/
 /detection/
 /skeleton/
+/pose-3d-aligned/
+/pose-3d-filtered-aligned/
 
 # Created by Anipose
 /calibration_out/

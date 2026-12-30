@@ -205,7 +205,7 @@ Take a corner of the board, use the current calibration to predict where it shou
 
 ## 8. Is my calibration good?
 
-- **Look at the reprojection error.** For this session, half of the corners are within about 0.2 pixels of their predicted position.
+- **Look at the reprojection error.** For this session, half of the corners are within about 0.2 pixels of their predicted position. Is it good? See [below](#how-large-is-a-good-reprojection-error).
 - **Measure something you know.** This is a better test, because it is in real units. After calibration, the 25 mm squares of the board were measured at 24.999 mm (median), and its 146 mm diagonal was typically wrong by less than 0.3 mm.
 - **Look at where the board has been.** A calibration is only reliable where it has seen the board.
 
@@ -217,10 +217,104 @@ Large parts of each image were never reached by the board. The lens distortion t
 
 A low reprojection error isn't enough by itself: a calibration made from a few similar views can have a very low error and still be wrong elsewhere.
 
-## 9. Filming a good calibration video
+### How large is a good reprojection error?
+
+The error is in **pixels**, so it doesn't mean anything until you know how large a pixel is on your animal. That depends on the field of view: the larger the scene, the more millimetres each pixel covers.
+
+To convert, multiply by the distance and divide by the focal length:
+
+> error in mm = error in pixels × distance to the camera (mm) / focal length (pixels)
+
+For example, camera 02020172 has a focal length of 1026 pixels, and the rat is typically 660 mm away. One pixel is then 660 / 1026 ≈ 0.65 mm. The same camera would give very different results in other set-ups:
+
+| Scene | Distance | Size of 1 pixel | An error of 0.2 pixels is |
+|---|---:|---:|---:|
+| A mouse in a small box | 200 mm | 0.19 mm | 0.04 mm |
+| **This arena, 70 × 70 × 70 cm** | **660 mm** | **0.65 mm** | **0.13 mm** |
+| A person in a room | 4 m | 3.9 mm | 0.8 mm |
+
+So the same 0.2 pixels can be very precise or not, depending on what you film.
+
+Here are the values for the five cameras of this session. The image width is measured at the distance of the rat: it is close to the size of the arena.
+
+| Camera | Image width at the rat | Size of 1 pixel | Error of the corners, median | 95% are below |
+|---|---:|---:|---:|---:|
+| 02020172 | 93 cm | 0.65 mm | 0.25 px = 0.12 mm | 1.3 px = 0.40 mm |
+| 02020176 | 74 cm | 0.51 mm | 0.21 px = 0.10 mm | 1.0 px = 0.38 mm |
+| 45810316 | 69 cm | 0.48 mm | 0.12 px = 0.07 mm | 0.4 px = 0.24 mm |
+| 49020380 | 89 cm | 0.62 mm | 0.26 px = 0.11 mm | 1.3 px = 0.44 mm |
+| 49020382 | 66 cm | 0.46 mm | 0.19 px = 0.08 mm | 0.9 px = 0.30 mm |
+
+*The errors in mm use the distance of the board in each frame. It was often closer to the cameras than the rat, so they are a little smaller than the two other columns suggest.*
+
+**Are these values good? Yes, for three reasons.**
+
+1. **In pixels,** they are low. A common rule of thumb is that an average error below 0.5 pixels is good, and that above 1 pixel something should be improved. This rule doesn't depend on the field of view, because it says how well the corners were found and how well the model of the camera describes them.
+2. **In millimetres,** about 0.1 mm is tiny compared with a rat, whose snout and neck are about 40 mm apart.
+3. **Compared with the rest of the pipeline,** it is negligible. This is the comparison that matters. The keypoints found by DeepLabCut on the rat are typically 5 pixels, or 2.7 mm, away from the 3D result. That is about 25 times more. A better calibration would not make the 3D poses noticeably better, whereas better 2D keypoints would.
+
+To judge your own calibration, ask the same question: **converted to millimetres, is the error small compared with the movements you want to measure, and with the precision of your keypoints?**
+
+If the error is too high, the usual causes are cameras out of step, a wrong board description in `config.toml`, a board that isn't flat, and blurred images.
+
+> [!NOTE]
+> The error also depends on how it is calculated. Here, each corner is triangulated from all the cameras that see it, then compared with where each of them found it. The value written by Anipose at the end of `calibration.toml` (`error`, about 0.16) first averages the cameras for each corner, then takes the median, so it is slightly different. Only compare values obtained in the same way.
+
+## 9. Make your own board
+
+### Choose its size
+
+- **The squares** must be large enough for the cells of the markers to be told apart in the image. With 4 × 4 cells, plan for squares at least 40 pixels wide at the usual distance, and more if you can. The width in pixels is `focal length × square size / distance` (both in the same unit). In this session, it is about 43 pixels at 600 mm.
+- **The board** should fill a good part of the image, but stay easy to tilt and turn in the space where the animal will be.
+- **The numbers of squares** in the two directions should be different, such as 5 × 7, so that the board has a clear orientation.
+
+### Draw it
+
+```bash
+uv run scripts/make_board.py
+```
+
+This reads the `[calibration]` section of [`config.toml`](../config.toml) and draws the board of this session, at its real size, in `board/charuco_5x7_25mm.pdf`. For another board, for example 6 × 8 squares of 20 mm:
+
+```bash
+uv run scripts/make_board.py --squares 6 8 --square 20
+```
+
+| Option | What it does | Default |
+|---|---|---|
+| `--squares` | Number of squares across and down | as in `config.toml` |
+| `--square` | Side of a square, in mm | as in `config.toml` |
+| `--marker` | Side of a marker, in mm. It must be smaller than a square | as in `config.toml`, or 75% of `--square` |
+| `--page` | `A5`, `A4`, `A3`, `A2` or `Letter` | `A4` |
+| `--config` | Another configuration file to read, such as the one of your own project | the one of this repository |
+| `--check` | Look for the board in a photo, instead of drawing it | |
+
+The script then prints the three lines to copy in your `config.toml`.
+
+`anipose draw-calibration` is meant to do the same, but it doesn't work with the versions used here: it stops with the message `'CharucoBoard' object has no attribute 'draw'`.
+
+### Or use the calib.io generator
+
+[calib.io has an online generator](https://calib.io/pages/camera-calibration-pattern-generator) of calibration boards, which also makes a PDF. Choose the ChArUco type, then copy the numbers of squares, the size of the squares, the size of the markers and the type of marker (the "dictionary") in `config.toml`.
+
+**Check that Anipose recognises it before you film anything.** The arrangement of the markers can differ from one generator to another, and Anipose only knows the one of OpenCV. Take a photo of the printed board, or a screenshot of the PDF, and run:
+
+```bash
+uv run scripts/make_board.py --check photo.jpg
+```
+
+It should find all the corners (24 of 24 for the board of this session). If it finds none on a sharp photo, the settings don't match the board.
+
+### Print it
+
+1. Print at **100%**, without "fit to page". The PDF made by the script has a line at the bottom which must measure 100 mm.
+2. **Measure several squares with a ruler,** or better, measure a whole row and divide. Write the real size in `config.toml`: it sets the scale of everything you measure later.
+3. Stick the sheet on something rigid and flat, such as a sheet of glass or aluminium. You can also order a printed board from a specialised company.
+
+## 10. Filming a good calibration video
 
 **The board**
-- Print it without rescaling, then **measure the squares with a ruler** and write the real size in `config.toml`.
+- See [Make your own board](#9-make-your-own-board) to draw and print it.
 - Stick it on something flat and rigid. A sheet of paper that bends breaks the assumption that the board is flat.
 - Avoid shiny paper, and keep a white border around the pattern.
 
@@ -239,6 +333,7 @@ A low reprojection error isn't enough by itself: a calibration made from a few s
 
 ## To go further
 
+- [From 2D keypoints to 3D poses](triangulation.md), the next steps
 - [OpenCV tutorial on ChArUco boards](https://docs.opencv.org/4.x/df/d4a/tutorial_charuco_detection.html), with code
 - [Anipose documentation](https://anipose.readthedocs.io/en/latest/), including the calibration settings
 - Zhang (2000), *A flexible new technique for camera calibration*, [10.1109/34.888718](https://doi.org/10.1109/34.888718)
