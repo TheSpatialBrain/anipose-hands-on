@@ -1,10 +1,11 @@
 # Settings of Fayat et al. 2025, from Romain Fayat's imupose repository
 # (config_anipose_skeleton.toml), adapted to the layout of this repository.
+# All these settings belong to Anipose: the README says which ones its documentation leaves out.
 project = "anipose-hands-on"
 nesting = 0                 # the repository folder is itself the recording session
 video_extension = "avi"
 
-[pipeline]
+[pipeline]                  # names of the folders, when they differ from the defaults of Anipose
 videos_raw = "videos"                      # the rat videos, ignored by Git
 calibration_videos = "calibration"         # the five videos, ignored by Git
 calibration_results = "calibration_out"
@@ -17,7 +18,7 @@ board_marker_dict_number = 50
 board_marker_length = 0.01875       # m
 board_square_side_length = 0.025    # m
 animal_calibration = false
-fisheye = true
+fisheye = true              # which model of lens distortion to use (see the README)
 
 [filter]                    # median filter on the 2D keypoints
 enabled = true
@@ -44,7 +45,7 @@ scheme = [
 [triangulation]
 triangulate = true
 cam_regex = '-?cam_([0-9]{8})'      # finds the camera number in file names
-ransac = true
+ransac = true               # keep it true if fisheye = true (see the README)
 optim = true
 constraints = [             # bones whose length should stay constant
   ["snout", "earBaseR"], ["snout", "earBaseL"], ["earBaseR", "earBaseL"],
