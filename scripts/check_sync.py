@@ -3,8 +3,8 @@
 Anipose matches the cameras by frame number, so a frame lost by one camera
 would shift everything after it.
 
-Usage: uv run scripts/check_sync.py             the calibration videos
-       uv run scripts/check_sync.py videos      the videos of the rat
+Usage: uv run scripts/check_sync.py calibration     the calibration videos
+       uv run scripts/check_sync.py videos          the videos of the rat
 """
 import argparse
 import pickle
@@ -27,7 +27,8 @@ def load_pickle(path):
 
 
 parser = argparse.ArgumentParser(description="Check that the five videos line up.")
-parser.add_argument("folder", nargs="?", choices=["calibration", "videos"], default="calibration")
+parser.add_argument("folder", choices=["calibration", "videos"],
+                    help="calibration: the videos of the board; videos: the videos of the rat")
 folder = parser.parse_args().folder
 
 prefix = "cam_" if folder == "calibration" else "20211222_AM-RF011-00-005400_cam_"
