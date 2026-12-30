@@ -95,12 +95,21 @@ Don't upgrade the packages: newer versions of three of them break one of the ste
 ## 2. Check the videos
 
 ```bash
-uv run scripts/check_sync.py
+uv run scripts/check_sync.py calibration
 ```
 
 Anipose matches the cameras by frame number. If one camera had lost a frame, all its later frames would be paired with the wrong ones. This script counts the frames of each video and compares the times at which they were recorded. It reads the videos in full, so it takes a while.
 
 **Expected:** 2253 video frames for each camera, and `ALL ALIGNED` on the last line.
+
+The script checks one set of videos at a time, and you must say which one:
+
+| Command | Videos checked | Time of each frame read from | Frames expected |
+|---|---|---|---|
+| `uv run scripts/check_sync.py calibration` | the board, in `calibration/` | `reference/timestamps.csv` | 2253 |
+| `uv run scripts/check_sync.py videos` | the rat, in `videos/` | the `.pickle` files next to the videos | 1800 |
+
+You will need the second command in [step 6](#6-see-the-skeleton-on-the-videos).
 
 ## 3. Calibrate the cameras
 
