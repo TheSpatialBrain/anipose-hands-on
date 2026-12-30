@@ -49,6 +49,14 @@ The folders and the file names must be exactly these:
   │   ├── 20211222_AM-RF011-00-005400-cam_45810316.h5
   │   ├── 20211222_AM-RF011-00-005400-cam_49020380.h5
   │   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
+- ├── pose-2d-filtered/                   created by "anipose filter", one file per camera
+- │   ├── 20211222_AM-RF011-00-005400-cam_02020172.h5
+- │   ├── 20211222_AM-RF011-00-005400-cam_02020176.h5
+- │   ├── 20211222_AM-RF011-00-005400-cam_45810316.h5
+- │   ├── 20211222_AM-RF011-00-005400-cam_49020380.h5
+- │   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
+- ├── pose-3d/                            created by "anipose triangulate"
+- │   └── 20211222_AM-RF011-00-005400.csv your 3D poses
   ├── pyproject.toml                      Python packages needed
   ├── reference/                          original results, to compare with yours
   ├── scripts/
@@ -76,10 +84,10 @@ The folders and the file names must be exactly these:
 
 - **`calibration`** holds the five videos of the board, each with a `.pickle` file giving the time of each frame. They are not in this repository: retrieve them separately.
 - **`videos`** holds the five videos of the rat, also with their `.pickle` files. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
-- **`calibration_out`** doesn't exist at first. It appears when you run `uv run anipose calibrate` in [step 3](#3-calibrate-the-cameras).
+- **`calibration_out`**, **`pose-2d-filtered`** and **`pose-3d`** don't exist at first. They appear when you run Anipose, in [step 3](#3-calibrate-the-cameras), [step 4](#4-filter-the-2d-keypoints) and [step 5](#5-triangulate).
 - **`detection`** and **`skeleton`** don't exist at first either. They appear when you run `show_detection.py` and `show_skeleton.py`, with one video for each view you ask for.
 
-In the same way, `pose-2d-filtered` and `pose-3d` appear during the session. Git ignores all these folders, so none of their content will be committed.
+Git ignores all the green and red folders, so none of their content will be committed.
 
 In the names of the files, `20211222_AM` is the session, `RF011` the rat, `00` the recording, and `005400` the number of the first frame in the full recording.
 
