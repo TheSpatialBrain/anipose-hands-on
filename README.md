@@ -98,11 +98,25 @@ This makes a 20-second video, `detection/cam_45810316_001258.webm`, which you ca
 
 Look for frames where the board is partly hidden or out of the image. With a plain chessboard, the detection usually needs all the corners. With a ChArUco board, each marker gives its place on the board, so the visible corners can still be used.
 
-Try another camera or another moment (each video has 2253 frames, 15 per second):
+**Only a short clip is made by default:** 300 of the 2253 frames, or 20 seconds of the 150-second recording. For the whole recording:
+
+```bash
+uv run scripts/show_detection.py --start 0 --frames 2253
+```
+
+| Option | What it does | Default |
+|---|---|---|
+| `--camera` | Camera to show: `02020172`, `02020176`, `45810316`, `49020380` or `49020382` | `45810316` |
+| `--start` | First frame, from 0 to 2252. There are 15 frames per second, so 20 seconds in is `--start 300` | `1258` |
+| `--frames` | Number of frames to show | `300` |
+
+For example, 10 seconds from another camera:
 
 ```bash
 uv run scripts/show_detection.py --camera 02020172 --start 880 --frames 150
 ```
+
+The file name gives the camera and the first frame, here `detection/cam_02020172_000880.webm`. If you run the script again with the same camera and first frame, the earlier video is replaced.
 
 ### Run the calibration
 
@@ -201,17 +215,32 @@ uv run scripts/show_skeleton.py
 
 The script takes your 3D keypoints and uses your calibration in the other direction: instead of going from the images to 3D, it computes where each 3D point should appear in the image of each camera. It then draws the skeleton there. **If the calibration and the triangulation are right, the skeleton falls on the rat in all five views at once.**
 
-The result is a 10-second video, `skeleton/all_001350.webm`, which you can open in a web browser or in VLC. The right side of the rat is in orange, the left side in blue.
+The result is `skeleton/all_001350.webm`, which you can open in a web browser or in VLC. The right side of the rat is in orange, the left side in blue.
+
+To see the rat from close up, and compare the skeleton with what DeepLabCut found in each camera:
 
 ```bash
 uv run scripts/show_skeleton.py --zoom --points
 ```
 
-- `--zoom` follows the rat from close up.
-- `--points` adds yellow circles where DeepLabCut found the keypoints in each camera. Look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
-- `--camera 45810316` shows one camera only, in a larger picture.
-- `--start 0 --frames 1800` chooses the part of the recording (30 frames per second).
-- `--original` uses the 3D poses and the calibration of the paper, so you can do this step without the others.
+Look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
+
+**Only a short clip is made by default:** 300 of the 1800 frames, or 10 seconds of the one-minute recording. For the whole minute:
+
+```bash
+uv run scripts/show_skeleton.py --zoom --points --start 0 --frames 1800
+```
+
+| Option | What it does | Default |
+|---|---|---|
+| `--camera` | Camera to show, in a larger picture, or `all` for the five together | `all` |
+| `--start` | First frame, from 0 to 1799. There are 30 frames per second, so 20 seconds in is `--start 600` | `1350` |
+| `--frames` | Number of frames to show | `300` |
+| `--zoom` | Follow the rat from close up | off |
+| `--points` | Add the 2D keypoints of DeepLabCut, as yellow circles | off |
+| `--original` | Use the 3D poses and the calibration of the paper instead of yours, so you can do this step without the others | off |
+
+The file name gives the camera, `zoom` and `original` if you used them, and the first frame, for example `skeleton/all_zoom_original_000000.webm`. `--frames` and `--points` are not in the name: if you run the script again with only these changed, the earlier video is replaced.
 
 ## Going further
 

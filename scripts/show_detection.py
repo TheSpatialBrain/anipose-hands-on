@@ -85,7 +85,8 @@ def draw_frame(frame, board):
 
 
 parser = argparse.ArgumentParser(description="Show the ChArUco detection in a calibration video.")
-parser.add_argument("--camera", choices=CAMERAS, default="45810316")
+parser.add_argument("--camera", choices=CAMERAS, default="45810316",
+                    help="camera to show (default: %(default)s)")
 parser.add_argument("--start", type=int, default=1258, help="first frame (default: %(default)s)")
 parser.add_argument("--frames", type=int, default=300, help="number of frames (default: %(default)s)")
 args = parser.parse_args()
