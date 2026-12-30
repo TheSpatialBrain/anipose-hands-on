@@ -31,8 +31,16 @@ anipose-hands-on/
 ├── pyproject.toml            Python packages needed
 ├── reference/                original results, to compare with yours
 ├── scripts/
-└── uv.lock                   exact version of every package
+├── uv.lock                   exact version of every package
+└── videos/                   <- optional, for the last step
+    ├── 20211222_AM-RF011-00-005400-cam_02020172.avi
+    ├── 20211222_AM-RF011-00-005400-cam_02020176.avi
+    ├── 20211222_AM-RF011-00-005400-cam_45810316.avi
+    ├── 20211222_AM-RF011-00-005400-cam_49020380.avi
+    └── 20211222_AM-RF011-00-005400-cam_49020382.avi
 ```
+
+The `videos` folder is for the five videos of the rat. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos). Git ignores this folder too.
 
 No videos? You can still do the session: see [Without the videos](#without-the-videos).
 
@@ -138,7 +146,9 @@ Then run `compare_calibration.py` as above. The script also creates an empty `ca
 
 ## 4. Filter the 2D keypoints
 
-The files in `pose-2d/` hold the position of each keypoint in each camera image, with a confidence score. They come from the original DeepLabCut network, so you don't need a GPU.
+You now have calibrated cameras. The next steps use them on a real recording: one minute of rat RF011, filmed by the same five cameras.
+
+DeepLabCut was run on the video of each camera separately, to find 12 keypoints on the rat: snout, ears, neck, paws, spine and tail. The results are in `pose-2d/`, with **one file per camera**. For each frame, they give the position of each keypoint in the image of that camera, in pixels, and a confidence score. They come from the original network, so you don't need a GPU.
 
 ```bash
 uv run anipose filter
@@ -170,6 +180,28 @@ uv run scripts/compare_pose.py
 
 Both results start from the same 2D keypoints, so this shows that they agree, not that they are exact.
 
+## 6. See the skeleton on the videos
+
+This step needs the five videos of the rat in the `videos` folder.
+
+```bash
+uv run scripts/show_skeleton.py
+```
+
+The script takes your 3D keypoints and uses your calibration in the other direction: instead of going from the images to 3D, it computes where each 3D point should appear in the image of each camera. It then draws the skeleton there. **If the calibration and the triangulation are right, the skeleton falls on the rat in all five views at once.**
+
+The result is a 10-second video, `skeleton/all_001350.webm`, which you can open in a web browser or in VLC. The right side of the rat is in orange, the left side in blue.
+
+```bash
+uv run scripts/show_skeleton.py --zoom --points
+```
+
+- `--zoom` follows the rat from close up.
+- `--points` adds yellow circles where DeepLabCut found the keypoints in each camera. Look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
+- `--camera 45810316` shows one camera only, in a larger picture.
+- `--start 0 --frames 1800` chooses the part of the recording (30 frames per second).
+- `--original` uses the 3D poses and the calibration of the paper, so you can do this step without the others.
+
 ## Going further
 
 Each time, change one setting in `config.toml`, rename the `pose-3d` folder to keep your earlier result, then run `uv run anipose triangulate` and `compare_pose.py` again. Put the setting back before the next exercise.
@@ -177,6 +209,8 @@ Each time, change one setting in `config.toml`, rename the `pose-3d` folder to k
 - `ransac = false`: what happens to the paws?
 - `scale_length = 0`: is the distance between the snout and the neck still constant over time?
 - `scale_smooth = 0`: which keypoints become more jittery?
+
+Use `show_skeleton.py --zoom` to see the effect on the videos.
 
 ## Differences from the original pipeline
 

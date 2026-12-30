@@ -1,8 +1,12 @@
 # Calibration videos: 5 files of 800-900 MB each, never commit them
 /calibration/
 
-# Created by scripts/show_detection.py
+# Videos of the rat, never commit them either
+/videos/
+
+# Created by the scripts
 /detection/
+/skeleton/
 
 # Created by Anipose
 /calibration_out/

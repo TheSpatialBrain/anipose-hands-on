@@ -5,6 +5,7 @@ nesting = 0                 # the repository folder is itself the recording sess
 video_extension = "avi"
 
 [pipeline]
+videos_raw = "videos"                      # the rat videos, ignored by Git
 calibration_videos = "calibration"         # the five videos, ignored by Git
 calibration_results = "calibration_out"
 
@@ -26,6 +27,16 @@ score_threshold = 0.25
 spline = false
 
 # The 3D median filter (anipose filter-3d) is not used here, see the README.
+
+[labeling]                  # bones of the skeleton, only used for drawing
+scheme = [
+  ["snout", "earBaseR"], ["snout", "earBaseL"], ["earBaseR", "earBaseL"],
+  ["earBaseR", "neck"], ["earBaseL", "neck"], ["snout", "neck"],
+  ["neck", "forePawR"], ["neck", "forePawL"],
+  ["neck", "middleSpine"], ["middleSpine", "tailBase"],
+  ["tailBase", "tailMiddle"], ["tailMiddle", "tailTip"],
+  ["tailBase", "hindPawR"], ["tailBase", "hindPawL"],
+]
 
 [triangulation]
 triangulate = true
