@@ -17,57 +17,61 @@ You will re-run the steps used in [Fayat et al. 2025](https://doi.org/10.1371/jo
 
 The folders and the file names must be exactly these:
 
-```
-anipose-hands-on/
-├── calibration/                        <- create this folder: videos to retrieve separately
-│   ├── cam_02020172.avi
-│   ├── cam_02020172.pickle
-│   ├── cam_02020176.avi
-│   ├── cam_02020176.pickle
-│   ├── cam_45810316.avi
-│   ├── cam_45810316.pickle
-│   ├── cam_49020380.avi
-│   ├── cam_49020380.pickle
-│   ├── cam_49020382.avi
-│   └── cam_49020382.pickle
-├── calibration_out/                    created by "anipose calibrate"
-│   ├── calibration.toml                your calibration: intrinsics and extrinsics of the cameras
-│   └── detections.pickle               corners of the board found in the videos
-├── config.toml                         settings for Anipose
-├── detection/                          created by show_detection.py
-│   └── cam_45810316_001258.webm        one video each time you change the camera or the first frame
-├── docs/
-│   ├── charuco-calibration.md          calibration explained step by step
-│   └── images/                         figures of this guide
-├── pose-2d/                            2D keypoints found by DeepLabCut, one file per camera
-│   ├── 20211222_AM-RF011-00-005400-cam_02020172.h5
-│   ├── 20211222_AM-RF011-00-005400-cam_02020176.h5
-│   ├── 20211222_AM-RF011-00-005400-cam_45810316.h5
-│   ├── 20211222_AM-RF011-00-005400-cam_49020380.h5
-│   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
-├── pyproject.toml                      Python packages needed
-├── reference/                          original results, to compare with yours
-├── scripts/
-│   ├── calibrate_from_detections.py    calibrate without the videos
-│   ├── check_sync.py                   check that the videos line up frame by frame
-│   ├── compare_calibration.py          compare your calibration with the original
-│   ├── compare_pose.py                 compare your 3D poses with the original
-│   ├── show_detection.py               video of the board detection
-│   └── show_skeleton.py                video of the skeleton drawn on the rat
-├── skeleton/                           created by show_skeleton.py
-│   └── all_001350.webm                 one video each time you change the view
-├── uv.lock                             exact version of every package
-└── videos/                             <- create this folder: videos to retrieve separately
-    ├── 20211222_AM-RF011-00-005400_cam_02020172.avi
-    ├── 20211222_AM-RF011-00-005400_cam_02020172.pickle
-    ├── 20211222_AM-RF011-00-005400_cam_02020176.avi
-    ├── 20211222_AM-RF011-00-005400_cam_02020176.pickle
-    ├── 20211222_AM-RF011-00-005400_cam_45810316.avi
-    ├── 20211222_AM-RF011-00-005400_cam_45810316.pickle
-    ├── 20211222_AM-RF011-00-005400_cam_49020380.avi
-    ├── 20211222_AM-RF011-00-005400_cam_49020380.pickle
-    ├── 20211222_AM-RF011-00-005400_cam_49020382.avi
-    └── 20211222_AM-RF011-00-005400_cam_49020382.pickle
+- **Green lines, starting with `+`:** the folders you must create, with files to retrieve separately.
+- **Red lines, starting with `-`:** the folders created by Anipose and the scripts during the session. You don't have them at first.
+- **Other lines:** what is already in the repository.
+
+```diff
+  anipose-hands-on/
++ ├── calibration/                        <- create this folder: videos to retrieve separately
++ │   ├── cam_02020172.avi
++ │   ├── cam_02020172.pickle
++ │   ├── cam_02020176.avi
++ │   ├── cam_02020176.pickle
++ │   ├── cam_45810316.avi
++ │   ├── cam_45810316.pickle
++ │   ├── cam_49020380.avi
++ │   ├── cam_49020380.pickle
++ │   ├── cam_49020382.avi
++ │   └── cam_49020382.pickle
+- ├── calibration_out/                    created by "anipose calibrate"
+- │   ├── calibration.toml                your calibration: intrinsics and extrinsics of the cameras
+- │   └── detections.pickle               corners of the board found in the videos
+  ├── config.toml                         settings for Anipose
+- ├── detection/                          created by show_detection.py
+- │   └── cam_45810316_001258.webm        one video each time you change the camera or the first frame
+  ├── docs/
+  │   ├── charuco-calibration.md          calibration explained step by step
+  │   └── images/                         figures of this guide
+  ├── pose-2d/                            2D keypoints found by DeepLabCut, one file per camera
+  │   ├── 20211222_AM-RF011-00-005400-cam_02020172.h5
+  │   ├── 20211222_AM-RF011-00-005400-cam_02020176.h5
+  │   ├── 20211222_AM-RF011-00-005400-cam_45810316.h5
+  │   ├── 20211222_AM-RF011-00-005400-cam_49020380.h5
+  │   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
+  ├── pyproject.toml                      Python packages needed
+  ├── reference/                          original results, to compare with yours
+  ├── scripts/
+  │   ├── calibrate_from_detections.py    calibrate without the videos
+  │   ├── check_sync.py                   check that the videos line up frame by frame
+  │   ├── compare_calibration.py          compare your calibration with the original
+  │   ├── compare_pose.py                 compare your 3D poses with the original
+  │   ├── show_detection.py               video of the board detection
+  │   └── show_skeleton.py                video of the skeleton drawn on the rat
+- ├── skeleton/                           created by show_skeleton.py
+- │   └── all_001350.webm                 one video each time you change the view
+  ├── uv.lock                             exact version of every package
++ └── videos/                             <- create this folder: videos to retrieve separately
++     ├── 20211222_AM-RF011-00-005400_cam_02020172.avi
++     ├── 20211222_AM-RF011-00-005400_cam_02020172.pickle
++     ├── 20211222_AM-RF011-00-005400_cam_02020176.avi
++     ├── 20211222_AM-RF011-00-005400_cam_02020176.pickle
++     ├── 20211222_AM-RF011-00-005400_cam_45810316.avi
++     ├── 20211222_AM-RF011-00-005400_cam_45810316.pickle
++     ├── 20211222_AM-RF011-00-005400_cam_49020380.avi
++     ├── 20211222_AM-RF011-00-005400_cam_49020380.pickle
++     ├── 20211222_AM-RF011-00-005400_cam_49020382.avi
++     └── 20211222_AM-RF011-00-005400_cam_49020382.pickle
 ```
 
 - **`calibration`** holds the five videos of the board, each with a `.pickle` file giving the time of each frame. They are not in this repository: retrieve them separately.
