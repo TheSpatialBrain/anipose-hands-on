@@ -12,7 +12,7 @@ You will re-run the steps used in [Fayat et al. 2025](https://doi.org/10.1371/jo
 
 > [!IMPORTANT]
 > The five calibration videos (800–900 MB each, over 4 GB in total) are **not in this repository**.
-> Get them from the organisers, create a folder called `calibration` **inside** your copy of the `anipose-hands-on` repository, and put them there.
+> Get them from the organisers, create a folder called `calibration` **inside** your copy of the `anipose-hands-on` repository, and put them there with their `.pickle` files.
 > Git ignores this folder, so the videos will never be committed.
 
 The folders and the file names must be exactly these:
@@ -21,10 +21,15 @@ The folders and the file names must be exactly these:
 anipose-hands-on/
 ├── calibration/                        <- create this folder: videos to retrieve separately
 │   ├── cam_02020172.avi
+│   ├── cam_02020172.pickle
 │   ├── cam_02020176.avi
+│   ├── cam_02020176.pickle
 │   ├── cam_45810316.avi
+│   ├── cam_45810316.pickle
 │   ├── cam_49020380.avi
-│   └── cam_49020382.avi
+│   ├── cam_49020380.pickle
+│   ├── cam_49020382.avi
+│   └── cam_49020382.pickle
 ├── config.toml                         settings for Anipose
 ├── docs/
 │   ├── charuco-calibration.md          calibration explained step by step
@@ -60,8 +65,8 @@ anipose-hands-on/
     └── 20211222_AM-RF011-00-005400_cam_49020382.pickle
 ```
 
-- **`calibration`** holds the five videos of the board. They are not in this repository: retrieve them separately.
-- **`videos`** holds the five videos of the rat, each with a `.pickle` file giving the time of each frame. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
+- **`calibration`** holds the five videos of the board, each with a `.pickle` file giving the time of each frame. They are not in this repository: retrieve them separately.
+- **`videos`** holds the five videos of the rat, also with their `.pickle` files. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
 - **`skeleton`** doesn't exist at first. It appears when you run `show_skeleton.py`, with one video for each view you ask for.
 
 In the same way, `calibration_out`, `detection`, `pose-2d-filtered` and `pose-3d` appear during the session. Git ignores all these folders, so none of their content will be committed.
@@ -98,16 +103,16 @@ Don't upgrade the packages: newer versions of three of them break one of the ste
 uv run scripts/check_sync.py calibration
 ```
 
-Anipose matches the cameras by frame number. If one camera had lost a frame, all its later frames would be paired with the wrong ones. This script counts the frames of each video and compares the times at which they were recorded. It reads the videos in full, so it takes a while.
+Anipose matches the cameras by frame number. If one camera had lost a frame, all its later frames would be paired with the wrong ones. This script counts the frames of each video and compares the times at which they were recorded, read from the `.pickle` file next to each video. It reads the videos in full, so it takes a while.
 
 **Expected:** 2253 video frames for each camera, and `ALL ALIGNED` on the last line.
 
 The script checks one set of videos at a time, and you must say which one:
 
-| Command | Videos checked | Time of each frame read from | Frames expected |
-|---|---|---|---|
-| `uv run scripts/check_sync.py calibration` | the board, in `calibration/` | `reference/timestamps.csv` | 2253 |
-| `uv run scripts/check_sync.py videos` | the rat, in `videos/` | the `.pickle` files next to the videos | 1800 |
+| Command | Videos checked | Frames expected |
+|---|---|---|
+| `uv run scripts/check_sync.py calibration` | the board, in `calibration/` | 2253 |
+| `uv run scripts/check_sync.py videos` | the rat, in `videos/` | 1800 |
 
 You will need the second command in [step 6](#6-see-the-skeleton-on-the-videos).
 
@@ -305,7 +310,6 @@ All the data come from the session of 22 December 2021 (`20211222_AM`). The keyp
 | `reference/pose-3d_fayat.csv` | original 3D poses |
 | `reference/calibration_rerun.toml` | calibration re-run from the videos in December 2026 |
 | `reference/detections.pickle` | board corners found during that re-run |
-| `reference/timestamps.csv` | time of each frame of the calibration videos (15 Hz), in seconds |
 
 ## Credits
 

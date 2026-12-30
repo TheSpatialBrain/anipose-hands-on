@@ -1,7 +1,8 @@
 """Check that the five videos are present and line up frame by frame.
 
 Anipose matches the cameras by frame number, so a frame lost by one camera
-would shift everything after it.
+would shift everything after it. The time of each frame is read from the .pickle
+file next to each video.
 
 Usage: uv run scripts/check_sync.py calibration     the calibration videos
        uv run scripts/check_sync.py videos          the videos of the rat
@@ -35,19 +36,12 @@ prefix = "cam_" if folder == "calibration" else "20211222_AM-RF011-00-005400_cam
 paths_video = {name: ROOT / folder / f"{prefix}{name}.avi" for name in CAMERAS}
 paths_time = {name: path.with_suffix(".pickle") for name, path in paths_video.items()}
 
-needed = list(paths_video.values())
-if folder == "videos":
-    needed += paths_time.values()
-missing = [p for p in needed if not p.is_file()]
+missing = [p for p in [*paths_video.values(), *paths_time.values()] if not p.is_file()]
 if missing:
     sys.exit("Missing files:\n  " + "\n  ".join(str(p.relative_to(ROOT)) for p in missing))
 
 # Arrival time of each frame at the computer, in seconds, one column per camera
-if folder == "calibration":
-    times = pd.read_csv(ROOT / "reference" / "timestamps.csv", index_col="frame")
-    times.columns = [c.removeprefix("cam_") for c in times]
-else:
-    times = pd.DataFrame({name: load_pickle(path) for name, path in paths_time.items()})
+times = pd.DataFrame({name: load_pickle(path) for name, path in paths_time.items()})
 
 period = times.diff().median().median()
 reference = times.median(axis=1)
