@@ -50,6 +50,7 @@ dependencies = [
     { name = "tables", version = "3.10.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "tables", version = "3.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "toml" },
+    { name = "tqdm" },
 ]
 
 [package.metadata]
@@ -61,6 +62,7 @@ requires-dist = [
     { name = "pandas", specifier = "<3" },
     { name = "tables" },
     { name = "toml" },
+    { name = "tqdm" },
 ]
 
 [[package]]

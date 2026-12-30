@@ -18,6 +18,7 @@ dependencies = [
     "numpy>=2",
     "tables",
     "toml",
+    "tqdm",
 ]
 
 [tool.uv]
