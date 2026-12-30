@@ -26,7 +26,10 @@ offset_threshold = 25       # px
 score_threshold = 0.25
 spline = false
 
-# The 3D median filter (anipose filter-3d) is not used here, see the README.
+[filter3d]                  # median filter on the 3D keypoints
+enabled = true
+medfilt = 19                # frames
+offset_threshold = 25       # px, the original value of 0.05 removes every point (see the README)
 
 [labeling]                  # bones of the skeleton, only used for drawing
 scheme = [
