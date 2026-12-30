@@ -8,44 +8,65 @@ You will re-run the steps used in [Fayat et al. 2025](https://doi.org/10.1371/jo
 2. **Extrinsics:** the position and orientation of the cameras relative to each other
 3. **Triangulation:** the 3D position of 12 keypoints on a rat, over one minute of recording
 
-## Before you start: the calibration videos
+## Before you start: the videos
 
 > [!IMPORTANT]
 > The five calibration videos (800–900 MB each, over 4 GB in total) are **not in this repository**.
 > Get them from the organisers, create a folder called `calibration` **inside** your copy of the `anipose-hands-on` repository, and put them there.
 > Git ignores this folder, so the videos will never be committed.
 
-The folder and the file names must be exactly these:
+The folders and the file names must be exactly these:
 
 ```
 anipose-hands-on/
-├── calibration/              <- create this folder
+├── calibration/                        <- create this folder: videos to retrieve separately
 │   ├── cam_02020172.avi
 │   ├── cam_02020176.avi
 │   ├── cam_45810316.avi
 │   ├── cam_49020380.avi
 │   └── cam_49020382.avi
-├── config.toml               settings for Anipose
-├── docs/                     calibration explained step by step
-├── pose-2d/                  2D keypoints found by DeepLabCut, one file per camera
-├── pyproject.toml            Python packages needed
-├── reference/                original results, to compare with yours
+├── config.toml                         settings for Anipose
+├── docs/
+│   ├── charuco-calibration.md          calibration explained step by step
+│   └── images/                         figures of this guide
+├── pose-2d/                            2D keypoints found by DeepLabCut, one file per camera
+│   ├── 20211222_AM-RF011-00-005400-cam_02020172.h5
+│   ├── 20211222_AM-RF011-00-005400-cam_02020176.h5
+│   ├── 20211222_AM-RF011-00-005400-cam_45810316.h5
+│   ├── 20211222_AM-RF011-00-005400-cam_49020380.h5
+│   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
+├── pyproject.toml                      Python packages needed
+├── reference/                          original results, to compare with yours
 ├── scripts/
-├── uv.lock                   exact version of every package
-└── videos/                   <- optional, for the last step
-    ├── 005400_cam_02020172.avi
-    ├── 005400_cam_02020172.pickle
-    ├── 005400_cam_02020176.avi
-    ├── 005400_cam_02020176.pickle
-    ├── 005400_cam_45810316.avi
-    ├── 005400_cam_45810316.pickle
-    ├── 005400_cam_49020380.avi
-    ├── 005400_cam_49020380.pickle
-    ├── 005400_cam_49020382.avi
-    └── 005400_cam_49020382.pickle
+│   ├── calibrate_from_detections.py    calibrate without the videos
+│   ├── check_sync.py                   check that the videos line up frame by frame
+│   ├── compare_calibration.py          compare your calibration with the original
+│   ├── compare_pose.py                 compare your 3D poses with the original
+│   ├── show_detection.py               video of the board detection
+│   └── show_skeleton.py                video of the skeleton drawn on the rat
+├── skeleton/                           created by show_skeleton.py
+│   └── all_001350.webm                 one video each time you change the view
+├── uv.lock                             exact version of every package
+└── videos/                             <- create this folder: videos to retrieve separately
+    ├── 20211222_AM-RF011-00-005400_cam_02020172.avi
+    ├── 20211222_AM-RF011-00-005400_cam_02020172.pickle
+    ├── 20211222_AM-RF011-00-005400_cam_02020176.avi
+    ├── 20211222_AM-RF011-00-005400_cam_02020176.pickle
+    ├── 20211222_AM-RF011-00-005400_cam_45810316.avi
+    ├── 20211222_AM-RF011-00-005400_cam_45810316.pickle
+    ├── 20211222_AM-RF011-00-005400_cam_49020380.avi
+    ├── 20211222_AM-RF011-00-005400_cam_49020380.pickle
+    ├── 20211222_AM-RF011-00-005400_cam_49020382.avi
+    └── 20211222_AM-RF011-00-005400_cam_49020382.pickle
 ```
 
-The `videos` folder is for the five videos of the rat, each with a `.pickle` file holding the time of each frame. `005400` is the number of the first frame in the full recording. These files are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos). Git ignores this folder too.
+- **`calibration`** holds the five videos of the board. They are not in this repository: retrieve them separately.
+- **`videos`** holds the five videos of the rat, each with a `.pickle` file giving the time of each frame. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
+- **`skeleton`** doesn't exist at first. It appears when you run `show_skeleton.py`, with one video for each view you ask for.
+
+In the same way, `calibration_out`, `detection`, `pose-2d-filtered` and `pose-3d` appear during the session. Git ignores all these folders, so none of their content will be committed.
+
+In the names of the files, `20211222_AM` is the session, `RF011` the rat, `00` the recording, and `005400` the number of the first frame in the full recording.
 
 No videos? You can still do the session: see [Without the videos](#without-the-videos).
 
@@ -217,10 +238,16 @@ The script takes your 3D keypoints and uses your calibration in the other direct
 
 The result is `skeleton/all_001350.webm`, which you can open in a web browser or in VLC. The right side of the rat is in orange, the left side in blue.
 
-To see the rat from close up, and compare the skeleton with what DeepLabCut found in each camera:
+**The images are cropped around the rat,** and the view follows it. To see the full images of the cameras instead:
 
 ```bash
-uv run scripts/show_skeleton.py --zoom --points
+uv run scripts/show_skeleton.py --full
+```
+
+To compare the skeleton with what DeepLabCut found in each camera:
+
+```bash
+uv run scripts/show_skeleton.py --points
 ```
 
 Look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
@@ -228,7 +255,7 @@ Look for a camera where DeepLabCut is wrong or finds nothing, and see how the sk
 **Only a short clip is made by default:** 300 of the 1800 frames, or 10 seconds of the one-minute recording. For the whole minute:
 
 ```bash
-uv run scripts/show_skeleton.py --zoom --points --start 0 --frames 1800
+uv run scripts/show_skeleton.py --start 0 --frames 1800
 ```
 
 | Option | What it does | Default |
@@ -236,11 +263,11 @@ uv run scripts/show_skeleton.py --zoom --points --start 0 --frames 1800
 | `--camera` | Camera to show, in a larger picture, or `all` for the five together | `all` |
 | `--start` | First frame, from 0 to 1799. There are 30 frames per second, so 20 seconds in is `--start 600` | `1350` |
 | `--frames` | Number of frames to show | `300` |
-| `--zoom` | Follow the rat from close up | off |
+| `--full` | Show the full images instead of cropping them around the rat | off: cropped |
 | `--points` | Add the 2D keypoints of DeepLabCut, as yellow circles | off |
 | `--original` | Use the 3D poses and the calibration of the paper instead of yours, so you can do this step without the others | off |
 
-The file name gives the camera, `zoom` and `original` if you used them, and the first frame, for example `skeleton/all_zoom_original_000000.webm`. `--frames` and `--points` are not in the name: if you run the script again with only these changed, the earlier video is replaced.
+The file name gives the camera, `full` and `original` if you used them, and the first frame, for example `skeleton/all_full_original_000000.webm`. `--frames` and `--points` are not in the name: if you run the script again with only these changed, the earlier video is replaced.
 
 ## Going further
 
@@ -250,7 +277,7 @@ Each time, change one setting in `config.toml`, rename the `pose-3d` folder to k
 - `scale_length = 0`: is the distance between the snout and the neck still constant over time?
 - `scale_smooth = 0`: which keypoints become more jittery?
 
-Use `show_skeleton.py --zoom` to see the effect on the videos.
+Use `show_skeleton.py` to see the effect on the videos.
 
 ## Differences from the original pipeline
 

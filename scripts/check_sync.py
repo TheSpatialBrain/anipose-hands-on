@@ -30,7 +30,7 @@ parser = argparse.ArgumentParser(description="Check that the five videos line up
 parser.add_argument("folder", nargs="?", choices=["calibration", "videos"], default="calibration")
 folder = parser.parse_args().folder
 
-prefix = "cam_" if folder == "calibration" else "005400_cam_"
+prefix = "cam_" if folder == "calibration" else "20211222_AM-RF011-00-005400_cam_"
 paths_video = {name: ROOT / folder / f"{prefix}{name}.avi" for name in CAMERAS}
 paths_time = {name: path.with_suffix(".pickle") for name, path in paths_video.items()}
 
