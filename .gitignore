@@ -1,6 +1,9 @@
 # Calibration videos: 5 files of 800-900 MB each, never commit them
 /calibration/
 
+# Created by scripts/show_detection.py
+/detection/
+
 # Created by Anipose
 /calibration_out/
 /pose-2d-filtered/

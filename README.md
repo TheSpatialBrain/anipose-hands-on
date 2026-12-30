@@ -69,6 +69,27 @@ Anipose matches the cameras by frame number. If one camera had lost a frame, all
 
 ## 3. Calibrate the cameras
 
+### See how the board is detected
+
+```bash
+uv run scripts/show_detection.py
+```
+
+This makes a 20-second video, `detection/cam_45810316_001258.webm`, which you can open in a web browser or in VLC:
+
+- **On the left,** the camera image. The markers found are outlined in orange, and the coloured dots are the chessboard corners.
+- **On the right,** a drawing of the board, showing which parts were found. Each corner has the same colour on both sides.
+
+Look for frames where the board is partly hidden or out of the image. With a plain chessboard, the detection usually needs all the corners. With a ChArUco board, each marker gives its place on the board, so the visible corners can still be used.
+
+Try another camera or another moment (each video has 2253 frames, 15 per second):
+
+```bash
+uv run scripts/show_detection.py --camera 02020172 --start 880 --frames 150
+```
+
+### Run the calibration
+
 ```bash
 uv run anipose calibrate
 ```
@@ -104,7 +125,7 @@ To calibrate again, delete `calibration_out/calibration.toml` first, otherwise A
 
 ### Without the videos
 
-The board corners already found in the videos are in `reference/detections.pickle`. This command replaces steps 2 and 3, and does the same calculation from there:
+The board corners already found in the videos are in `reference/detections.pickle`. This command replaces steps 2 and 3, and does the same calculation from there (`show_detection.py` needs the videos):
 
 ```bash
 uv run scripts/calibrate_from_detections.py
