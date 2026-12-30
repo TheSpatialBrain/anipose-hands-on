@@ -2,9 +2,10 @@
 
 The 3D keypoints found by "anipose triangulate" are projected back into the image of each
 camera, using the calibration. If both are right, the skeleton falls on the rat in all views.
+The images are cropped around the rat, unless you use --full.
 
 Usage: uv run scripts/show_skeleton.py [--camera 45810316] [--start 1350] [--frames 300]
-                                       [--zoom] [--points] [--original]
+                                       [--full] [--points] [--original]
 """
 import argparse
 import sys
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RECORDING = "20211222_AM-RF011-00-005400"
 CAMERAS = ["02020172", "02020176", "45810316", "49020380", "49020382"]
 FPS = 30                    # frame rate of the videos of the rat
-ZOOM_WIDTH = 480            # width of the area shown with --zoom, in px of the original image
+CROP_WIDTH = 480            # width of the area shown around the rat, in px of the original image
 MIN_SCORE = 0.6             # DeepLabCut points below this score are not drawn, as in config.toml
 RIGHT, LEFT, MIDDLE = (0, 140, 255), (255, 170, 60), (255, 255, 255)    # colours (BGR)
 YELLOW, BLACK = (60, 255, 255), (0, 0, 0)
@@ -73,7 +74,8 @@ parser.add_argument("--camera", choices=["all"] + CAMERAS, default="all",
                     help="camera to show (default: %(default)s)")
 parser.add_argument("--start", type=int, default=1350, help="first frame (default: %(default)s)")
 parser.add_argument("--frames", type=int, default=300, help="number of frames (default: %(default)s)")
-parser.add_argument("--zoom", action="store_true", help="follow the rat from close up")
+parser.add_argument("--full", action="store_true",
+                    help="show the full images instead of cropping them around the rat")
 parser.add_argument("--points", action="store_true", help="also draw the 2D points of DeepLabCut")
 parser.add_argument("--original", action="store_true",
                     help="use the results of Fayat et al. 2025 instead of yours")
@@ -87,7 +89,7 @@ else:
     path_pose = ROOT / "pose-3d" / f"{RECORDING}.csv"
     path_calibration = ROOT / "calibration_out" / "calibration.toml"
 names = CAMERAS if args.camera == "all" else [args.camera]
-paths_video = {name: ROOT / "videos" / f"005400_cam_{name}.avi" for name in names}
+paths_video = {name: ROOT / "videos" / f"{RECORDING}_cam_{name}.avi" for name in names}
 
 missing = [p for p in [path_pose, path_calibration, *paths_video.values()] if not p.is_file()]
 if missing:
@@ -120,7 +122,7 @@ for _ in tqdm(range(args.start), desc="Going to the first frame"):
         video.grab()
 
 tile = (640, 480) if args.camera == "all" else (960, 720)
-label = args.camera + ("_zoom" if args.zoom else "") + ("_original" if args.original else "")
+label = args.camera + ("_full" if args.full else "") + ("_original" if args.original else "")
 path_out = ROOT / "skeleton" / f"{label}_{args.start:06d}.webm"
 path_out.parent.mkdir(exist_ok=True)
 
@@ -134,10 +136,10 @@ for number in tqdm(range(args.start, stop), desc="Drawing the skeleton"):
             break
         height, width = frame.shape[:2]
 
-        # Part of the image to show: all of it, or a window following the rat
+        # Part of the image to show: a window following the rat, or all of it
         left, top, scale = 0, 0, tile[0] / width
-        if args.zoom:
-            w, h = ZOOM_WIDTH, ZOOM_WIDTH * tile[1] // tile[0]
+        if not args.full:
+            w, h = CROP_WIDTH, CROP_WIDTH * tile[1] // tile[0]
             around = projected[c, max(0, number - 7):number + 8]
             x, y = np.nanmedian(around, axis=(0, 1))
             left = int(np.clip(x - w / 2, 0, width - w))

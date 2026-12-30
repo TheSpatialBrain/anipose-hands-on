@@ -4,18 +4,20 @@ This page explains what camera calibration is, why it is done with a strange-loo
 
 The numbers and examples come from the session in this repository: five cameras filming one board. To run the calibration yourself, follow the [README](../README.md).
 
-**Contents**
+## Glossary
 
-1. [Why calibrate?](#1-why-calibrate)
-2. [What calibration measures](#2-what-calibration-measures)
-3. [The principle: film something you already know](#3-the-principle-film-something-you-already-know)
-4. [What is a ChArUco board?](#4-what-is-a-charuco-board)
-5. [How the board is detected](#5-how-the-board-is-detected)
-6. [Why it works when part of the board is hidden](#6-why-it-works-when-part-of-the-board-is-hidden)
-7. [From detected corners to calibrated cameras](#7-from-detected-corners-to-calibrated-cameras)
-8. [Is my calibration good?](#8-is-my-calibration-good)
-9. [Filming a good calibration video](#9-filming-a-good-calibration-video)
-10. [Glossary](#10-glossary)
+| Term | Meaning |
+|---|---|
+| **ArUco marker** | A black square with a pattern of cells that gives it a number |
+| **Bundle adjustment** | Adjusting all the cameras and board positions together to reduce the reprojection error |
+| **ChArUco board** | A chessboard with an ArUco marker in each white square |
+| **Extrinsics** | The position and orientation of a camera |
+| **Focal length** | How much a camera magnifies, in pixels |
+| **Intrinsics** | The properties of the camera itself: focal length, distortion, optical centre |
+| **Lens distortion** | The way a lens bends straight lines |
+| **Occlusion** | When something hides part of what the camera should see |
+| **Reprojection error** | The distance, in pixels, between where a point is found and where the calibration predicts it |
+| **Triangulation** | Finding a 3D position from the directions given by several cameras |
 
 ## 1. Why calibrate?
 
@@ -234,21 +236,6 @@ A low reprojection error isn't enough by itself: a calibration made from a few s
 - Use a short exposure time and good lighting.
 - Check that the cameras are synchronised.
 - If a camera moves, even slightly, calibrate again. It is good practice to film the board before each session, as was done for this dataset.
-
-## 10. Glossary
-
-| Term | Meaning |
-|---|---|
-| **ArUco marker** | A black square with a pattern of cells that gives it a number |
-| **Bundle adjustment** | Adjusting all the cameras and board positions together to reduce the reprojection error |
-| **ChArUco board** | A chessboard with an ArUco marker in each white square |
-| **Extrinsics** | The position and orientation of a camera |
-| **Focal length** | How much a camera magnifies, in pixels |
-| **Intrinsics** | The properties of the camera itself: focal length, distortion, optical centre |
-| **Lens distortion** | The way a lens bends straight lines |
-| **Occlusion** | When something hides part of what the camera should see |
-| **Reprojection error** | The distance, in pixels, between where a point is found and where the calibration predicts it |
-| **Triangulation** | Finding a 3D position from the directions given by several cameras |
 
 ## To go further
 
