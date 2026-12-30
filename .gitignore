@@ -9,5 +9,6 @@
 *.log
 
 # Python
+/.venv/
 /anipose-env/
 __pycache__/
