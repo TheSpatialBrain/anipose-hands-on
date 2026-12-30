@@ -256,6 +256,9 @@ The rotations and translations in the two files look different because each cali
 
 To calibrate again, delete `calibration_out/calibration.toml` first, otherwise Anipose skips this step without saying so. Keep `calibration_out/detections.pickle`, which saves you from searching the videos for the board again.
 
+> [!NOTE]
+> **Two runs never give exactly the same values.** To save time, Anipose refines the calibration on a sample of the board corners, partly chosen at random. The differences are negligible: over 8 runs from the same detections, the focal lengths changed by less than 0.1 pixel and the camera positions by less than 0.1 mm.
+
 ### Without the videos
 
 The board corners already found in the videos are in `reference/detections.pickle`. This command replaces steps 2 and 3, and does the same calculation from there (`show_detection.py` needs the videos):
