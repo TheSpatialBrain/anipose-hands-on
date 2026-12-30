@@ -57,6 +57,8 @@ The folders and the file names must be exactly these:
 - │   └── 20211222_AM-RF011-00-005400-cam_49020382.h5
 - ├── pose-3d/                            created by "anipose triangulate"
 - │   └── 20211222_AM-RF011-00-005400.csv your 3D poses
+- ├── pose-3d-filtered/                   created by "anipose filter-3d"
+- │   └── 20211222_AM-RF011-00-005400.csv your 3D poses, filtered
   ├── pyproject.toml                      Python packages needed
   ├── reference/                          original results, to compare with yours
   ├── scripts/
@@ -83,8 +85,8 @@ The folders and the file names must be exactly these:
 ```
 
 - **`calibration`** holds the five videos of the board, each with a `.pickle` file giving the time of each frame. They are not in this repository: retrieve them separately.
-- **`videos`** holds the five videos of the rat, also with their `.pickle` files. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 6](#6-see-the-skeleton-on-the-videos).
-- **`calibration_out`**, **`pose-2d-filtered`** and **`pose-3d`** don't exist at first. They appear when you run Anipose, in [step 3](#3-calibrate-the-cameras), [step 4](#4-filter-the-2d-keypoints) and [step 5](#5-triangulate).
+- **`videos`** holds the five videos of the rat, also with their `.pickle` files. They are not in this repository either: retrieve them separately. They are only needed to draw the skeleton on them, in [step 7](#7-see-the-skeleton-on-the-videos).
+- **`calibration_out`**, **`pose-2d-filtered`**, **`pose-3d`** and **`pose-3d-filtered`** don't exist at first. They appear when you run Anipose, in [step 3](#3-calibrate-the-cameras), [step 4](#4-filter-the-2d-keypoints), [step 5](#5-triangulate) and [step 6](#6-filter-the-3d-keypoints).
 - **`detection`** and **`skeleton`** don't exist at first either. They appear when you run `show_detection.py` and `show_skeleton.py`, with one video for each view you ask for.
 
 Git ignores all the green and red folders, so none of their content will be committed.
@@ -132,7 +134,7 @@ The script checks one set of videos at a time, and you must say which one:
 | `uv run scripts/check_sync.py calibration` | the board, in `calibration/` | 2253 |
 | `uv run scripts/check_sync.py videos` | the rat, in `videos/` | 1800 |
 
-You will need the second command in [step 6](#6-see-the-skeleton-on-the-videos).
+You will need the second command in [step 7](#7-see-the-skeleton-on-the-videos).
 
 ### What the `.pickle` files are for
 
@@ -313,7 +315,37 @@ uv run scripts/compare_pose.py
 
 Both results start from the same 2D keypoints, so this shows that they agree, not that they are exact.
 
-## 6. See the skeleton on the videos
+## 6. Filter the 3D keypoints
+
+```bash
+uv run anipose filter-3d
+```
+
+The 3D keypoints still tremble slightly from frame to frame. This last filter of the paper works on each keypoint separately, in two stages:
+
+1. **Remove the unreliable points.** A point is removed if its reprojection error is above `offset_threshold` (25 pixels), then replaced by a straight line between the points before and after it.
+2. **Smooth the rest.** Each position is replaced by the median of the 19 frames around it (`medfilt`), or 0.6 seconds.
+
+Both settings are in the `[filter3d]` section of `config.toml`. The result is written in `pose-3d-filtered/`. In these files, the `_error` columns always contain 10: Anipose overwrites them, so use those of `pose-3d/` if you need the errors.
+
+If you triangulate again, delete the `pose-3d-filtered` folder before filtering again, otherwise Anipose keeps the old result.
+
+### How the threshold was chosen
+
+The original configuration file has a threshold of 0.05, but Anipose compares it with an error in pixels, and no point is that precise: every point is removed. So we looked for a better value, using a camera as a judge. The keypoints were triangulated with only four cameras and filtered, then compared with what DeepLabCut saw in the **fifth camera, which had not been used**. This was repeated for each of the five cameras.
+
+| Threshold (px) | Points removed | Effect on the removed points |
+|---:|---:|---|
+| 15 (Anipose default) | 9% | worse in all five cameras: good points are lost |
+| 20 | 4% | no clear change |
+| **25** | **2%** | **no clear change** |
+| 30 | 1% | no clear change |
+
+Below 20 pixels, the filter removes good points and the straight line is worse than what it replaces. From 20 pixels upwards, the choice hardly matters. We took 25, in the safe range, which is also the value used for the 2D filter. It acts as a safety net against gross errors. It was only tested on this minute of recording.
+
+**Smoothing has a price.** The median over 19 frames reduces the trembling by about a third, but it also erases some real, fast movements: with it, the prediction of the fifth camera is slightly less accurate (8.0 pixels instead of 7.3, median). Use the filtered poses to look at posture and slow movements, and be careful with fast ones.
+
+## 7. See the skeleton on the videos
 
 This step needs the five videos of the rat, with their `.pickle` files, in the `videos` folder. First check that they are complete and that no camera lost a frame:
 
@@ -343,7 +375,9 @@ To compare the skeleton with what DeepLabCut found in each camera:
 uv run scripts/show_skeleton.py --points
 ```
 
-Look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
+To see the effect of the last filter, make the same video with `--filtered` and compare the two.
+
+With `--points`, look for a camera where DeepLabCut is wrong or finds nothing, and see how the skeleton, which combines all the cameras, still gives a sensible position.
 
 **Only a short clip is made by default:** 300 of the 1800 frames, or 10 seconds of the one-minute recording. For the whole minute:
 
@@ -358,9 +392,10 @@ uv run scripts/show_skeleton.py --start 0 --frames 1800
 | `--frames` | Number of frames to show | `300` |
 | `--full` | Show the full images instead of cropping them around the rat | off: cropped |
 | `--points` | Add the 2D keypoints of DeepLabCut, as yellow circles | off |
+| `--filtered` | Use your 3D keypoints after `anipose filter-3d` ([step 6](#6-filter-the-3d-keypoints)) | off |
 | `--original` | Use the 3D poses and the calibration of the paper instead of yours, so you can do this step without the others | off |
 
-The file name gives the camera, `full` and `original` if you used them, and the first frame, for example `skeleton/all_full_original_000000.webm`. `--frames` and `--points` are not in the name: if you run the script again with only these changed, the earlier video is replaced.
+The file name gives the camera, `full`, `filtered` and `original` if you used them, and the first frame, for example `skeleton/all_full_original_000000.webm`. `--frames` and `--points` are not in the name: if you run the script again with only these changed, the earlier video is replaced.
 
 ## Going further
 
@@ -369,13 +404,14 @@ Each time, change one setting in `config.toml`, rename the `pose-3d` folder to k
 - `ransac = false`: what happens to the paws?
 - `scale_length = 0`: is the distance between the snout and the neck still constant over time?
 - `scale_smooth = 0`: which keypoints become more jittery?
+- `medfilt = 5` in the `[filter3d]` section: what happens to fast movements? Here, only `anipose filter-3d` needs to be run again, after deleting `pose-3d-filtered`.
 
 Use `show_skeleton.py` to see the effect on the videos.
 
 ## Differences from the original pipeline
 
 - **Dropped frames:** the original pipeline first repaired the 2D keypoints of frames dropped by a camera. None were dropped in the minute used here, so this step is left out (see [how it worked](#how-fayat-et-al-2025-dealt-with-dropped-frames)).
-- **3D median filter:** the paper applied one last filter to the 3D poses (`anipose filter-3d`). It is left out because the threshold in the original configuration file (0.05) removes every point with the current version of Anipose.
+- **3D median filter:** the threshold is 25 pixels instead of the 0.05 of the original configuration file, which removes every point with the current version of Anipose (see [how it was chosen](#how-the-threshold-was-chosen)). The original 3D poses in `reference/` are not filtered, so `compare_pose.py` compares them with `pose-3d/`.
 - **Versions:** the board detection and the optimisation have changed since the original analysis, which explains the small differences you see.
 
 ## Data

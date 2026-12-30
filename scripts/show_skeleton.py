@@ -5,7 +5,8 @@ camera, using the calibration. If both are right, the skeleton falls on the rat 
 The images are cropped around the rat, unless you use --full.
 
 Usage: uv run scripts/show_skeleton.py [--camera 45810316] [--start 1350] [--frames 300]
-                                       [--full] [--points] [--original]
+                                       [--full] [--points]
+                                       [--filtered | --original]
 """
 import argparse
 import sys
@@ -77,7 +78,10 @@ parser.add_argument("--frames", type=int, default=300, help="number of frames (d
 parser.add_argument("--full", action="store_true",
                     help="show the full images instead of cropping them around the rat")
 parser.add_argument("--points", action="store_true", help="also draw the 2D points of DeepLabCut")
-parser.add_argument("--original", action="store_true",
+source = parser.add_mutually_exclusive_group()
+source.add_argument("--filtered", action="store_true",
+                    help='use the 3D keypoints after "anipose filter-3d"')
+source.add_argument("--original", action="store_true",
                     help="use the results of Fayat et al. 2025 instead of yours")
 args = parser.parse_args()
 
@@ -86,7 +90,7 @@ if args.original:
     path_calibration = ROOT / "reference" / "calibration_fayat.toml"
 else:
     # The 3D poses only make sense with the calibration used to compute them
-    path_pose = ROOT / "pose-3d" / f"{RECORDING}.csv"
+    path_pose = ROOT / ("pose-3d-filtered" if args.filtered else "pose-3d") / f"{RECORDING}.csv"
     path_calibration = ROOT / "calibration_out" / "calibration.toml"
 names = CAMERAS if args.camera == "all" else [args.camera]
 paths_video = {name: ROOT / "videos" / f"{RECORDING}_cam_{name}.avi" for name in names}
@@ -122,7 +126,8 @@ for _ in tqdm(range(args.start), desc="Going to the first frame"):
         video.grab()
 
 tile = (640, 480) if args.camera == "all" else (960, 720)
-label = args.camera + ("_full" if args.full else "") + ("_original" if args.original else "")
+label = args.camera + ("_full" if args.full else "")
+label += "_filtered" if args.filtered else "_original" if args.original else ""
 path_out = ROOT / "skeleton" / f"{label}_{args.start:06d}.webm"
 path_out.parent.mkdir(exist_ok=True)
 
