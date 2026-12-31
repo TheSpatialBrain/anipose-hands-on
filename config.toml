@@ -1,6 +1,6 @@
 # Settings of Fayat et al. 2025, from Romain Fayat's imupose repository
 # (config_anipose_skeleton.toml), adapted to the layout of this repository.
-# All these settings belong to Anipose: the README says which ones its documentation leaves out.
+# All these settings belong to Anipose: docs/configuration.md says which ones its documentation leaves out.
 project = "anipose-hands-on"
 nesting = 0                 # the repository folder is itself the recording session
 video_extension = "avi"
@@ -18,7 +18,7 @@ board_marker_dict_number = 50
 board_marker_length = 0.01875       # m
 board_square_side_length = 0.025    # m
 animal_calibration = false
-fisheye = true              # which model of lens distortion to use (see the README)
+fisheye = true              # which model of lens distortion to use (see docs/configuration.md)
 
 [filter]                    # median filter on the 2D keypoints
 enabled = true
@@ -30,7 +30,7 @@ spline = false
 [filter3d]                  # median filter on the 3D keypoints
 enabled = true
 medfilt = 19                # frames
-offset_threshold = 25       # px, the original value of 0.05 removes every point (see the README)
+offset_threshold = 25       # px, the original value of 0.05 removes every point (see docs/filter-3d.md)
 
 [labeling]                  # bones of the skeleton, only used for drawing
 scheme = [
@@ -45,7 +45,7 @@ scheme = [
 [triangulation]
 triangulate = true
 cam_regex = '-?cam_([0-9]{8})'      # finds the camera number in file names
-ransac = true               # keep it true if fisheye = true (see the README)
+ransac = true               # keep it true if fisheye = true (see docs/configuration.md)
 optim = true
 constraints = [             # bones whose length should stay constant
   ["snout", "earBaseR"], ["snout", "earBaseL"], ["earBaseR", "earBaseL"],
