@@ -148,11 +148,11 @@ In this arena, one pixel is about half a millimetre at the place of the rat, so 
 
 ## 7. Filter the 3D poses
 
-`anipose filter-3d` is the last step. It removes the points whose reprojection error is too large, fills the gaps with straight lines, then smooths the movement with a median filter. It is optional, and it can do harm if the settings are too strict. The README explains [how its settings were tested](../README.md#choosing-the-settings-of-the-3d-filter).
+`anipose filter-3d` is the last step. It removes the points whose reprojection error is too large, fills the gaps with straight lines, then smooths the movement with a median filter. It is optional, and it can do harm if the settings are too strict. See [how its settings were tested](filter-3d.md).
 
 ## 8. Which way is up?
 
-The 3D poses are correct, but they are placed in a frame of reference chosen by the computer. "Up" can be any direction. Distances and angles between body parts are not affected, but heights and directions in the room make no sense yet. [The last step of the README](../README.md#8-put-the-floor-horizontal) corrects this.
+The 3D poses are correct, but they are placed in a frame of reference chosen by the computer. "Up" can be any direction. Distances and angles between body parts are not affected, but heights and directions in the room make no sense yet. [Putting the floor horizontal](gravity.md) explains why, and how to correct it.
 
 ## 9. What can go wrong
 
@@ -166,6 +166,17 @@ The 3D poses are correct, but they are placed in a frame of reference chosen by 
 | All the distances are wrong by the same factor | Wrong size of the squares in `config.toml` | Measure the printed board, correct the value, calibrate again |
 
 The best check is always to draw the 3D points on the original videos (`show_skeleton.py`). If the skeleton stays on the animal in all the views, the whole chain works.
+
+## 10. Why the results differ slightly from the original ones
+
+In [step 5 of the README](../README.md#5-triangulate), you compare your 3D poses with the original ones: they are typically 0.2 mm apart. Which keypoints differ most, and why? Look at the two columns separately, because they don't have the same cause.
+
+- **The median is the same for all the keypoints,** about 0.2 mm. This small shift mostly comes from your new calibration: with the original calibration file, the same calculation gives a median of 0.09 mm.
+- **The largest differences (95% column) are for the paws and the tip of the tail:** 3.5 to 4.5 mm, against 1 to 2 mm for the head and the trunk. The new calibration isn't the cause, since they remain almost the same with the original file. They appear where the cameras disagree. With the original calibration file, among the points with the largest reprojection errors (the top 10%), 16% are more than 3 mm away from the original, against 1% of the points with the smallest errors (the lowest quarter).
+
+When the cameras agree, there is only one possible position, and any version of the software finds it. When they don't, several positions are almost as good as each other, and a small difference in the calculation is enough to choose another one. The paws and the tip of the tail are more exposed to this: they are small, move fast, are often hidden from one or two cameras, and look like each other. The paws also have no bone of constant length to hold them (they are only in `constraints_weak`, whose weight is 0).
+
+In practice, be more careful with the position of the paws than with that of the head, and look at the `_error` column before trusting a single point.
 
 ## To go further
 
