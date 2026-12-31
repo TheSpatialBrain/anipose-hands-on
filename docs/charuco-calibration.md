@@ -260,11 +260,15 @@ If the error is too high, the usual causes are cameras out of step, a wrong boar
 > [!NOTE]
 > The error also depends on how it is calculated. Here, each corner is triangulated from all the cameras that see it, then compared with where each of them found it. The value written by Anipose at the end of `calibration.toml` (`error`, about 0.16) first averages the cameras for each corner, then takes the median, so it is slightly different. Only compare values obtained in the same way.
 
+To get all these numbers for your own calibration, use `check_calibration.py`: see [Is it a good calibration?](exercise-three-cameras.md#part-6-is-it-a-good-calibration)
+
 ## 9. Make your own board
 
 ### Choose its size
 
-- **The squares** must be large enough for the cells of the markers to be told apart in the image. With 4 × 4 cells, plan for squares at least 40 pixels wide at the usual distance, and more if you can. The width in pixels is `focal length × square size / distance` (both in the same unit). In this session, it is about 43 pixels at 600 mm.
+This is the short version. The [exercise with three cameras](exercise-three-cameras.md#part-2-choose-the-board) goes through it step by step, with examples.
+
+- **The squares** must be large enough for the cells of the markers to be told apart in the image. With 4 × 4 cells, plan for squares at least 40 pixels wide where the board is furthest from the cameras. In our tests, 25 pixels were enough on perfectly sharp images, but not on slightly blurred ones. The width in pixels is `focal length × square size / distance` (both in the same unit). In this session, it is about 43 pixels at 600 mm.
 - **The board** should fill a good part of the image, but stay easy to tilt and turn in the space where the animal will be.
 - **The numbers of squares** in the two directions should be different, such as 5 × 7, so that the board has a clear orientation.
 
@@ -285,7 +289,7 @@ uv run scripts/make_board.py --squares 6 8 --square 20
 | `--squares` | Number of squares across and down | as in `config.toml` |
 | `--square` | Side of a square, in mm | as in `config.toml` |
 | `--marker` | Side of a marker, in mm. It must be smaller than a square | as in `config.toml`, or 75% of `--square` |
-| `--page` | `A5`, `A4`, `A3`, `A2` or `Letter` | `A4` |
+| `--page` | `A5`, `A4`, `A3`, `A2`, `A1`, `A0` or `Letter` | `A4` |
 | `--config` | Another configuration file to read, such as the one of your own project | the one of this repository |
 | `--check` | Look for the board in a photo, instead of drawing it | |
 

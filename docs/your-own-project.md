@@ -117,7 +117,7 @@ With the simulated data, this takes a few minutes, mostly for the calibration. A
 Don't trust the result because the commands ended without an error.
 
 1. **Is there a CSV file** in `pose-3d`? Anipose can fail and still end normally.
-2. **Is the calibration good?** Look at `error` at the end of `calibration.toml`, in pixels: below 0.5 is good ([more about this](charuco-calibration.md#how-large-is-a-good-reprojection-error)). With the simulated data, it is about 0.12.
+2. **Is the calibration good?** Look at `error` at the end of `calibration.toml`, in pixels: below 0.5 is good ([more about this](charuco-calibration.md#how-large-is-a-good-reprojection-error)). With the simulated data, it is about 0.12. For a complete check, use [`check_calibration.py`](exercise-three-cameras.md#part-6-is-it-a-good-calibration).
 3. **Do the 3D points agree with the cameras?** Look at the `_error` columns in `pose-3d/walk.csv`.
 4. **Are known distances right?** Measure something you know, such as the side of the floor.
 

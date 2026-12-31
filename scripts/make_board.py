@@ -12,8 +12,8 @@ import toml
 from aniposelib.boards import CharucoBoard
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420), "A2": (420, 594),
-         "Letter": (215.9, 279.4)}  # width and height, mm
+PAGES = {"A5": (148, 210), "A4": (210, 297), "A3": (297, 420), "A2": (420, 594), "A1": (594, 841),
+         "A0": (841, 1189), "Letter": (215.9, 279.4)}  # width and height, mm
 MM = 72 / 25.4  # size of a millimetre in the units of a PDF
 
 
