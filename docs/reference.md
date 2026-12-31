@@ -33,6 +33,7 @@ This page lists all the files of the repository, and all the options of the two 
   │   ├── charuco-calibration.md          calibration explained step by step
   │   ├── configuration.md                what config.toml contains
   │   ├── differences.md                  what changed since the original analysis
+  │   ├── exercise-three-cameras.md       choose a board and calibrate your own cameras
   │   ├── filter-3d.md                    how the settings of the 3D filter were chosen
   │   ├── gravity.md                      how the 3D poses are aligned with the floor
   │   ├── reference.md                    this page
@@ -63,6 +64,7 @@ This page lists all the files of the repository, and all the options of the two 
   ├── scripts/
   │   ├── align_gravity.py                turn the 3D poses so that z points up
   │   ├── calibrate_from_detections.py    calibrate without the videos
+  │   ├── check_calibration.py            tell if any calibration is good
   │   ├── check_sync.py                   check that the videos line up frame by frame
   │   ├── compare_calibration.py          compare your calibration with the original
   │   ├── compare_pose.py                 compare your 3D poses with the original
@@ -144,6 +146,7 @@ The file name gives the camera, `full`, `filtered` and `original` if you used th
 ## Options of the other scripts
 
 - `check_sync.py`: see [step 2](../README.md#2-check-the-videos)
+- `check_calibration.py`: see [Is it a good calibration?](exercise-three-cameras.md#part-6-is-it-a-good-calibration)
 - `make_board.py`: see [Make your own board](charuco-calibration.md#9-make-your-own-board)
 - `align_gravity.py`: see [Putting the floor horizontal](gravity.md#how-the-script-finds-the-vertical)
 - `simulate_experiment.py`: see [Use Anipose for your own project](your-own-project.md#2-record)

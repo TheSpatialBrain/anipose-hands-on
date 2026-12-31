@@ -24,6 +24,7 @@ You don't need to read these pages to run the session. Each step links to the on
 
 **To do it with your own data:**
 
+- [Exercise: calibrate your own three cameras](docs/exercise-three-cameras.md): choose a board, film it, and judge the result
 - [Use Anipose for your own project](docs/your-own-project.md): a complete example, from an empty folder to the 3D poses
 - [The configuration file](docs/configuration.md): what `config.toml` contains, and how to write one
 
@@ -317,6 +318,8 @@ Each time, change one setting in `config.toml`, rename the `pose-3d` folder to k
 Use `show_skeleton.py` to see the effect on the videos.
 
 `ransac = false` isn't in this list, because [it doesn't work with `fisheye = true`](docs/configuration.md#fisheye--true-without-a-fisheye-lens).
+
+**To practise with real cameras,** do the [exercise with three cameras](docs/exercise-three-cameras.md): you choose the board, film it, calibrate, and decide whether the result is good enough.
 
 When you are ready to use your own videos, go to [Use Anipose for your own project](docs/your-own-project.md).
 
